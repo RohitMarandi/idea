@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillConnect</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI';
+}
+
+body {
+  background: linear-gradient(120deg, #dfe9f3, #ffffff);
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(45deg, #1f4037, #99f2c8);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+/* SEARCH */
+.search-box {
+  text-align: center;
+  margin: 20px;
+}
+
+.search-box input {
+  padding: 12px;
+  width: 260px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+
+.search-box input:focus {
+  border-color: #1f4037;
+}
+
+/* FILTER BUTTONS */
+.filters {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.filters button {
+  margin: 5px;
+  padding: 8px 15px;
+  border-radius: 20px;
+  border: none;
+  background: #1f4037;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.filters button:hover {
+  background: #27ae60;
+}
+
+/* GRID */
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+/* CARD */
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: 0.3s;
+  animation: fadeIn 0.5s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+.card h3 {
+  color: #1f4037;
+}
+
+.rating {
+  color: gold;
+}
+
+/* BUTTON */
+.card button {
+  margin-top: 10px;
+  padding: 8px;
+  width: 100%;
+  border: none;
+  border-radius: 20px;
+  background: #27ae60;
+  color: white;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: #2ecc71;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #27ae60;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 25px;
+  display: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  SkillConnect 🚀 | Hire Smart Workers
+</header>
+
+<div class="search-box">
+  <input type="text" id="search" placeholder="Search workers..." onkeyup="searchWorker()">
+</div>
+
+<div class="filters">
+  <button onclick="filterSkill('All')">All</button>
+  <button onclick="filterSkill('Electrician')">Electrician</button>
+  <button onclick="filterSkill('Plumber')">Plumber</button>
+  <button onclick="filterSkill('Developer')">Developer</button>
+</div>
+
+<div class="container" id="workerList"></div>
+
+<div class="toast" id="toast">Worker Hired Successfully ✅</div>
+
+<script>
+
+let workers = [
+  {name:"Ravi Kumar", skill:"Electrician", level:"Expert", rating:5, price:500, status:"Available"},
+  {name:"Amit Singh", skill:"Plumber", level:"Intermediate", rating:4, price:300, status:"Busy"},
+  {name:"Neha Sharma", skill:"Developer", level:"Expert", rating:5, price:1000, status:"Available"},
+  {name:"Suman Das", skill:"Carpenter", level:"Beginner", rating:3, price:200, status:"Available"},
+  {name:"Rahul Verma", skill:"Electrician", level:"Intermediate", rating:4, price:400, status:"Busy"},
+  {name:"Priya Patel", skill:"Designer", level:"Expert", rating:5, price:800, status:"Available"},
+  {name:"Karan Mehta", skill:"Mechanic", level:"Intermediate", rating:4, price:350, status:"Available"},
+  {name:"Anjali Roy", skill:"Developer", level:"Beginner", rating:3, price:600, status:"Available"}
+];
+
+let filteredWorkers = [...workers];
+
+function displayWorkers(list) {
+  let html = "";
+  list.forEach((w,index) => {
+
+    let statusColor = w.status === "Available" ? "green" : "red";
+
+    html += `
+      <div class="card">
+        <img src="https://i.pravatar.cc/150?img=${index+10}" style="width:60px; border-radius:50%;">
+        <h3>${w.name}</h3>
+        <p><b>${w.skill}</b></p>
+        <p>${w.level}</p>
+        <p>💰 ₹${w.price}</p>
+        <p style="color:${statusColor}">● ${w.status}</p>
+        <div class="rating">${"⭐".repeat(w.rating)}</div>
+        <button onclick="hireWorker('${w.name}')">Hire Now</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("workerList").innerHTML = html;
+}
+
+function searchWorker() {
+  let query = document.getElementById("search").value.toLowerCase();
+  filteredWorkers = workers.filter(w => 
+    w.skill.toLowerCase().includes(query) || 
+    w.name.toLowerCase().includes(query)
+  );
+  displayWorkers(filteredWorkers);
+}
+
+function filterSkill(skill) {
+  if(skill === "All") {
+    filteredWorkers = [...workers];
+  } else {
+    filteredWorkers = workers.filter(w => w.skill === skill);
+  }
+  displayWorkers(filteredWorkers);
+}
+
+function hireWorker(name) {
+  let toast = document.getElementById("toast");
+  toast.innerText = name + " hired successfully ✅";
+  toast.style.display = "block";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2000);
+}
+
+displayWorkers(workers);
+
+</script>
+</body>
+</html>
